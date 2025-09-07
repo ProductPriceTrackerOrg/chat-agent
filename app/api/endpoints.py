@@ -7,7 +7,7 @@ from typing import Dict, Any
 import asyncio
 
 from app.services.data_service import get_product_data, format_data_for_llm
-from app.services.agent_service import create_chat_agent, prime_agent_memory, run_agent
+from app.services.agent_service import create_chat_agent, run_agent
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -18,7 +18,8 @@ router = APIRouter()
 redis_client = redis.Redis(
     host=os.getenv("REDIS_HOST", "localhost"),
     port=int(os.getenv("REDIS_PORT", 6379)),
-    db=0
+    db=0,
+    decode_responses=False
 )
 
 class ChatRequest(BaseModel):
@@ -44,47 +45,27 @@ async def chat_endpoint(request: ChatRequest) -> ChatResponse:
     session_key = f"chat_session:{request.session_id}"
     
     try:
-        # Check if a session exists in Redis
-        stored_chat_history = redis_client.get(session_key)
-        product_data = None
-        product_context = ""
-        
-        # Always get product data (needed for both new and existing sessions)
+        # 1. Always fetch product data to provide up-to-date context
         product_data = await get_product_data(request.product_id)
         if not product_data:
             raise HTTPException(status_code=404, detail=f"Product with ID {request.product_id} not found")
-        
         product_context = format_data_for_llm(product_data)
         
-        # Create a fresh agent instance each time
-        agent = create_chat_agent(product_context)
+        # 2. Create a new, stateless agent instance for this request
+        agent = create_chat_agent()
         
-        if not stored_chat_history:
-            # --- New Session ---
-            # Prime the agent with product context
-            await prime_agent_memory(agent, product_context)
-        else:
-            # --- Existing Session ---
-            # Load the chat history into the new agent
-            chat_history = pickle.loads(stored_chat_history)
-            # Restore the chat history to the new agent
-            for message in chat_history:
-                if message["type"] == "human":
-                    agent.memory.chat_memory.add_user_message(message["content"])
-                elif message["type"] == "ai":
-                    agent.memory.chat_memory.add_ai_message(message["content"])
+        # 3. Load previous chat history from Redis if it exists
+        stored_chat_history = redis_client.get(session_key)
+        if stored_chat_history:
+            # The memory object is already created, just load messages into it
+            agent.memory.chat_memory.messages = pickle.loads(stored_chat_history)
 
-        # Run the agent asynchronously with the new message
-        response_text = await run_agent(agent, request.user_message)
+        # 4. Run the agent with the new message and current product context
+        response_text = await run_agent(agent, request.user_message, product_context)
         
-        # Extract chat history from agent and store that instead of the whole agent
-        messages = []
-        for message in agent.memory.chat_memory.messages:
-            if hasattr(message, "type") and hasattr(message, "content"):
-                messages.append({"type": message.type, "content": message.content})
-        
-        # Store only the chat history in Redis
-        redis_client.set(session_key, pickle.dumps(messages), ex=3600)
+        # 5. Save the updated chat history (which now includes the latest turn) back to Redis
+        updated_history = pickle.dumps(agent.memory.chat_memory.messages)
+        redis_client.set(session_key, updated_history, ex=3600) # Session expires in 1 hour
         
         return ChatResponse(response=response_text, session_id=request.session_id)
         
