@@ -2,9 +2,12 @@ import httpx
 import asyncio
 import os
 from typing import Optional, Dict, Any
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Use environment variable for the Base URL to make it configurable
-BASE_URL = os.getenv("MAIN_API_BASE_URL", "http://localhost:8000")
+BASE_URL = os.getenv("MAIN_API_BASE_URL", "http://localhost:9000")
 
 async def get_product_data(product_id: int) -> Optional[Dict[Any, Any]]:
     """

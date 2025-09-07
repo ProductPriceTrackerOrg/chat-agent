@@ -9,6 +9,9 @@ from langchain_community.tools import WikipediaQueryRun
 from langchain import hub
 from langchain.tools import Tool
 
+from dotenv import load_dotenv
+load_dotenv()
+
 # Initialize tools at module level
 def _initialize_tools() -> List[Tool]:
     """
@@ -75,8 +78,9 @@ async def prime_agent_memory(agent: AgentExecutor, product_context: str):
     Primes the agent's memory with the initial product context.
     """
     if product_context:
-        await agent.memory.chat_memory.add_user_message(f"Here is the product context: {product_context}")
-        await agent.memory.chat_memory.add_ai_message("I have the product information and I'm ready to help you with any questions about this product!")
+        # Removed await as these methods are likely not async
+        agent.memory.chat_memory.add_user_message(f"Here is the product context: {product_context}")
+        agent.memory.chat_memory.add_ai_message("I have the product information and I'm ready to help you with any questions about this product!")
 
 async def run_agent(agent: AgentExecutor, user_message: str) -> str:
     """
