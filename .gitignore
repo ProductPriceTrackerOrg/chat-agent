@@ -1,6 +1,43 @@
+# Virtual environments
 .env
 .venv/
+venv/
+ENV/
+env/
+
+# Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Local development
 instance/
-.env
+.env.local
+.env.development
+
+# Build and distribution
+dist/
+build/
+*.egg-info/
+
+# Database
+*.sqlite
+*.db
+
+# OS specific
+.DS_Store
+Thumbs.db

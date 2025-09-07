@@ -1,0 +1,27 @@
+[
+  {
+    "question": "What is the official name of this product?",
+    "answer": "ASUS Zenbook Duo (2025)",
+    "is_correct": true
+  },
+  {
+    "question": "What brand makes this item?",
+    "answer": "ASUS",
+    "is_correct": true
+  },
+  {
+    "question": "What are the different options or variants I can buy?",
+    "answer": "Available Variants:\n- Title: Intel Core Ultra 7 / 16GB RAM / 1TB SSD, Price: LKR 640,000.00 (In Stock)",
+    "is_correct": true
+  },
+  {
+    "question": "How much does it cost in LKR?",
+    "answer": "LKR 640,000.00",
+    "is_correct": true
+  },
+  {
+    "question": "Provide a detailed description of this product.",
+    "answer": "Available Variants:\n- Title: Intel Core Ultra 7 / 16GB RAM / 1TB SSD, Price: LKR 640,000.00 (In Stock)",
+    "is_correct": true
+  }
+]
